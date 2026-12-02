@@ -1,0 +1,203 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum ProjectWorkType {
+  CLIENT_WORK
+  PROTOTYPE
+  EXPERIMENT
+  PERSONAL
+}
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ArticleStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  IN_DISCUSSION
+  PROPOSAL_SENT
+  WON
+  LOST
+  ARCHIVED
+}
+
+enum MediaStorageKind {
+  LOCAL
+  R2
+}
+
+model Service {
+  id             String    @id @default(cuid())
+  slug           String    @unique
+  title          String
+  shortSummary   String
+  description    String
+  problemsSolved String[]
+  deliverables   String[]
+  approach       String?
+  sortOrder      Int       @default(0)
+  isVisible      Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  projects       Project[] @relation("ServiceProjects")
+
+  @@index([isVisible, sortOrder])
+}
+
+model Project {
+  id            String          @id @default(cuid())
+  slug          String          @unique
+  title         String
+  shortSummary  String
+  workType      ProjectWorkType @default(CLIENT_WORK)
+  status        PublishStatus   @default(DRAFT)
+  isFeatured    Boolean         @default(false)
+  featuredOrder Int             @default(0)
+  problem       String
+  approach      String
+  solution      String
+  outcomes      String?
+  technologies  String[]
+  demoUrl       String?
+  githubUrl     String?
+  coverMediaId  String?
+  coverMedia    Media?          @relation("ProjectCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  services      Service[]       @relation("ServiceProjects")
+  articles      Article[]       @relation("ArticleProjects")
+  galleryMedia  Media[]         @relation("ProjectGallery")
+
+  @@index([status, isFeatured, featuredOrder])
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  articles    Article[]
+}
+
+model Article {
+  id           String        @id @default(cuid())
+  slug         String        @unique
+  title        String
+  excerpt      String
+  content      String
+  status       ArticleStatus @default(DRAFT)
+  isFeatured   Boolean       @default(false)
+  publishedAt  DateTime?
+  scheduledFor DateTime?
+  categoryId   String
+  category     Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  coverMediaId String?
+  coverMedia   Media?        @relation("ArticleCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  relatedProjects Project[]  @relation("ArticleProjects")
+
+  @@index([status, isFeatured, publishedAt])
+}
+
+model Lead {
+  id        String     @id @default(cuid())
+  name      String
+  email     String
+  category  String?
+  message   String
+  source    String?
+  status    LeadStatus @default(NEW)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  notes     LeadNote[]
+
+  @@index([status, createdAt])
+}
+
+model LeadNote {
+  id        String   @id @default(cuid())
+  leadId    String
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  content   String
+  createdAt DateTime @default(now())
+
+  @@index([leadId, createdAt])
+}
+
+model Media {
+  id              String           @id @default(cuid())
+  key             String           @unique
+  url             String
+  filename        String
+  mimeType        String
+  sizeBytes       Int
+  altText         String?
+  storageProvider MediaStorageKind @default(LOCAL)
+  createdAt       DateTime         @default(now())
+
+  projectCovers   Project[]        @relation("ProjectCover")
+  projectGallery  Project[]        @relation("ProjectGallery")
+  articleCovers   Article[]        @relation("ArticleCover")
+}
+
+model SiteSetting {
+  id             String   @id @default("default")
+  brandName      String   @default("[Brand Name]")
+  tagline        String   @default("[Business Tagline Placeholder]")
+  contactEmail   String   @default("[contact@example.com]")
+  whatsappUrl    String   @default("")
+  socialLinks    Json?
+  seoTitle       String?
+  seoDescription String?
+  footerNote     String?
+  updatedAt      DateTime @updatedAt
+}
+
+model AdminUser {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  activityLogs ActivityLog[]
+}
+
+model ActivityLog {
+  id          String     @id @default(cuid())
+  adminUserId String?
+  adminUser   AdminUser? @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+  action      String
+  targetType  String?
+  targetId    String?
+  metadata    Json?
+  createdAt   DateTime   @default(now())
+
+  @@index([createdAt])
+}

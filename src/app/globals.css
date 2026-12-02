@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+/*
+ * Semantic Design System — Dark (Default Fallback) & Deliberate Light Palette
+ * Preserves brand identity (Obsidian / Graphite / Steel / Champagne) across themes.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-border: var(--accent-border);
+  --color-btn-primary-bg: var(--btn-primary-bg);
+  --color-btn-primary-fg: var(--btn-primary-fg);
+  --color-btn-primary-hover: var(--btn-primary-hover);
+  --color-btn-primary-border: var(--btn-primary-border);
+
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Default / Dark theme tokens (Obsidian, Graphite, Steel, Champagne) */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0A0B0D;
+  --surface: #15181D;
+  --surface-elevated: #1B1F26;
+  --surface-subtle: #0F1115;
+  --border: #242830;
+  --border-strong: #323844;
+  --foreground: #F0F1F3;
+  --muted: #969CA6;
+  --accent: #C6A66B;
+  --accent-strong: #D6B980;
+  --accent-subtle: rgba(198, 166, 107, 0.12);
+  --accent-border: rgba(198, 166, 107, 0.40);
+
+  --btn-primary-bg: #C6A66B;
+  --btn-primary-fg: #0A0B0D;
+  --btn-primary-hover: #D4B77E;
+  --btn-primary-border: #C6A66B;
+
+  /* Hero & architectural surface treatment */
+  --hero-grid: rgba(240, 241, 243, 0.045);
+  --hero-line: rgba(240, 241, 243, 0.09);
+  --hero-accent-line: rgba(198, 166, 107, 0.28);
+  --hero-glow-primary: rgba(198, 166, 107, 0.09);
+  --hero-glow-secondary: rgba(148, 163, 184, 0.06);
+  --hero-panel-fill: rgba(21, 24, 29, 0.65);
+  --selection-bg: rgba(198, 166, 107, 0.26);
+}
+
+/* Deliberate Light theme palette — warm architectural stone, crisp white cards, burnished champagne */
+[data-theme="light"] {
+  color-scheme: light;
+  --background: #F6F5F1;
+  --surface: #FFFFFF;
+  --surface-elevated: #EFECE5;
+  --surface-subtle: #EFEDE7;
+  --border: #DFDCD3;
+  --border-strong: #C7C2B6;
+  --foreground: #121417;
+  --muted: #525863;
+  --accent: #7D5E26;
+  --accent-strong: #63491B;
+  --accent-subtle: rgba(145, 110, 44, 0.10);
+  --accent-border: rgba(140, 106, 42, 0.36);
+
+  --btn-primary-bg: #C6A66B;
+  --btn-primary-fg: #121417;
+  --btn-primary-hover: #BA985A;
+  --btn-primary-border: #A8874A;
+
+  /* Hero & architectural surface treatment (adapted for light surfaces) */
+  --hero-grid: rgba(18, 20, 23, 0.045);
+  --hero-line: rgba(18, 20, 23, 0.09);
+  --hero-accent-line: rgba(140, 106, 42, 0.30);
+  --hero-glow-primary: rgba(198, 166, 107, 0.16);
+  --hero-glow-secondary: rgba(100, 116, 139, 0.08);
+  --hero-panel-fill: rgba(255, 255, 255, 0.72);
+  --selection-bg: rgba(198, 166, 107, 0.32);
+}
+
+/* No-JS fallback: respect OS light preference when no explicit data-theme attribute is set */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --background: #F6F5F1;
+    --surface: #FFFFFF;
+    --surface-elevated: #EFECE5;
+    --surface-subtle: #EFEDE7;
+    --border: #DFDCD3;
+    --border-strong: #C7C2B6;
+    --foreground: #121417;
+    --muted: #525863;
+    --accent: #7D5E26;
+    --accent-strong: #63491B;
+    --accent-subtle: rgba(145, 110, 44, 0.10);
+    --accent-border: rgba(140, 106, 42, 0.36);
+
+    --btn-primary-bg: #C6A66B;
+    --btn-primary-fg: #121417;
+    --btn-primary-hover: #BA985A;
+    --btn-primary-border: #A8874A;
+
+    --hero-grid: rgba(18, 20, 23, 0.045);
+    --hero-line: rgba(18, 20, 23, 0.09);
+    --hero-accent-line: rgba(140, 106, 42, 0.30);
+    --hero-glow-primary: rgba(198, 166, 107, 0.16);
+    --hero-glow-secondary: rgba(100, 116, 139, 0.08);
+    --hero-panel-fill: rgba(255, 255, 255, 0.72);
+    --selection-bg: rgba(198, 166, 107, 0.32);
+  }
+}
+
+html {
+  background-color: var(--background);
+  color: var(--foreground);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: var(--selection-bg);
+  color: var(--foreground);
+}
